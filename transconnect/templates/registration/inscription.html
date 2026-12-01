@@ -1,0 +1,111 @@
+{% extends 'base.html' %}
+
+{% block title %}Inscription{% endblock %}
+{% block breadcrumb %}Inscription{% endblock %}
+
+{% block contenu %}
+
+<div class="page-header">
+
+    <div>
+
+        <div class="page-label">
+            AUTHENTIFICATION
+        </div>
+
+        <h1>
+            Créer votre compte
+        </h1>
+
+        <p>
+            Créez votre compte TransConnect avant
+            de renseigner votre entreprise.
+        </p>
+
+    </div>
+
+</div>
+
+
+<div
+    class="card"
+    style="max-width: 750px; margin: auto;"
+>
+
+    <div class="card-header">
+
+        <h3>
+            <i class="fa-solid fa-user-plus"></i>
+            Inscription
+        </h3>
+
+    </div>
+
+
+    <div class="card-body">
+
+        <form method="post">
+
+            {% csrf_token %}
+
+            <div class="form-grid">
+
+                {% for field in form %}
+
+                <p>
+
+                    <label
+                        for="{{ field.id_for_label }}"
+                    >
+                        {{ field.label }}
+                    </label>
+
+                    {{ field }}
+
+                    {% if field.help_text %}
+
+                    <small>
+                        {{ field.help_text }}
+                    </small>
+
+                    {% endif %}
+
+                    {{ field.errors }}
+
+                </p>
+
+                {% endfor %}
+
+            </div>
+
+
+            {{ form.non_field_errors }}
+
+
+            <div class="form-actions">
+
+                <button
+                    type="submit"
+                    class="btn btn-primary"
+                >
+                    <i class="fa-solid fa-user-plus"></i>
+                    Créer mon compte
+                </button>
+
+
+                <a
+                    href="{% url 'login' %}"
+                    class="btn btn-secondary"
+                >
+                    Déjà inscrit ? Se connecter
+                </a>
+
+            </div>
+
+        </form>
+
+    </div>
+
+</div>
+
+{% endblock %}

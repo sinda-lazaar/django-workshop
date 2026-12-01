@@ -1,4 +1,3 @@
-
 from django.urls import path
 
 from .views import (
@@ -9,19 +8,44 @@ from .views import (
     VehiculeDetailView,
 )
 
+
 app_name = "vehicules"
 
+
 urlpatterns = [
-    path("list/", VehiculeListView.as_view(), name="list"),
 
-    path("create/", VehiculeCreateView.as_view(), name="create"),
+    # Liste publique
+    path(
+        "list/",
+        VehiculeListView.as_view(),
+        name="list"
+    ),
 
-    path("detail/<int:pk>/",
-         VehiculeDetailView.as_view(), name="detail"),
+    # Création protégée
+    path(
+        "create/",
+        VehiculeCreateView.as_view(),
+        name="create"
+    ),
 
-    path("update/<int:pk>/",
-         VehiculeUpdateView.as_view(), name="update"),
+    # Détail public
+    path(
+        "detail/<int:pk>/",
+        VehiculeDetailView.as_view(),
+        name="detail"
+    ),
 
-    path("delete/<int:pk>/",
-         VehiculeDeleteView.as_view(), name="delete"),
+    # Modification protégée
+    path(
+        "update/<int:pk>/",
+        VehiculeUpdateView.as_view(),
+        name="update"
+    ),
+
+    # Suppression protégée
+    path(
+        "delete/<int:pk>/",
+        VehiculeDeleteView.as_view(),
+        name="delete"
+    ),
 ]

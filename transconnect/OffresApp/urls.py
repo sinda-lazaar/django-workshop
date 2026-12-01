@@ -1,4 +1,3 @@
-
 from django.urls import path
 
 from .views import (
@@ -9,19 +8,44 @@ from .views import (
     OffreDetailView,
 )
 
+
 app_name = "offres"
 
+
 urlpatterns = [
-    path("", OffreListView.as_view(), name="list"),
 
-    path("create/", OffreCreateView.as_view(), name="create"),
+    # Liste
+    path(
+        "",
+        OffreListView.as_view(),
+        name="list"
+    ),
 
-    path("update/<int:pk>/",
-         OffreUpdateView.as_view(), name="update"),
+    # Création
+    path(
+        "create/",
+        OffreCreateView.as_view(),
+        name="create"
+    ),
 
-    path("delete/<int:pk>/",
-         OffreDeleteView.as_view(), name="delete"),
+    # Modification
+    path(
+        "update/<int:pk>/",
+        OffreUpdateView.as_view(),
+        name="update"
+    ),
 
-    path("detail/<int:pk>/",
-         OffreDetailView.as_view(), name="detail"),
+    # Suppression
+    path(
+        "delete/<int:pk>/",
+        OffreDeleteView.as_view(),
+        name="delete"
+    ),
+
+    # Détail
+    path(
+        "detail/<int:pk>/",
+        OffreDetailView.as_view(),
+        name="detail"
+    ),
 ]

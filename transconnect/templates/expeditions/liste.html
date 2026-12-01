@@ -1,123 +1,497 @@
+{% extends "base.html" %}
 
-{% extends 'base.html' %}
+{% block title %}
+    Expéditions
+{% endblock %}
 
-{% block title %}Expéditions{% endblock %}
-{% block breadcrumb %}Expéditions{% endblock %}
+
+{% block breadcrumb %}
+    Expéditions
+{% endblock %}
+
 
 {% block contenu %}
 
+<!-- ======================================================
+     EN-TÊTE
+====================================================== -->
+
 <div class="page-header">
+
     <div>
-        <div class="page-label">GESTION LOGISTIQUE</div>
-        <h1>Gestion des expéditions</h1>
-        <p>Suivez les demandes et leur état d'avancement.</p>
+
+        <div class="page-label">
+            TRANSCONNECT
+        </div>
+
+        <h1>
+            Expéditions
+        </h1>
+
+        <p>
+            Consultez les expéditions publiées sur la plateforme.
+        </p>
+
     </div>
 
-    <a href="{% url 'expeditions:create' %}" class="btn btn-primary">
-        <i class="fa-solid fa-plus"></i>
-        Nouvelle expédition
-    </a>
+
+    <!-- ==============================================
+         CRÉER UNE EXPÉDITION
+         UNIQUEMENT POUR UN CHARGEUR
+    =============================================== -->
+
+    {% if user.is_authenticated %}
+
+        {% if user.entreprise.type_entreprise == "chargeur" %}
+
+            <a
+                href="{% url 'expeditions:create' %}"
+                class="btn btn-primary"
+            >
+
+                <i class="fa-solid fa-plus"></i>
+
+                Nouvelle expédition
+
+            </a>
+
+        {% endif %}
+
+    {% endif %}
+
 </div>
+
+
+<!-- ======================================================
+     LISTE
+====================================================== -->
 
 <div class="card">
 
     <div class="card-header">
-        <h3><i class="fa-solid fa-box"></i> Toutes les expéditions</h3>
+
+        <div>
+
+            <h3>
+
+                <i class="fa-solid fa-box"></i>
+
+                Liste des expéditions
+
+            </h3>
+
+        </div>
+
+
+        <span class="badge badge-blue">
+
+            {{ expeditions|length }}
+
+            expédition{{ expeditions|length|pluralize }}
+
+        </span>
+
     </div>
 
+
     <div class="table-container">
-        <table>
 
-            <thead>
-                <tr>
-                    <th>Référence</th>
-                    <th>Départ</th>
-                    <th>Arrivée</th>
-                    <th>Date souhaitée</th>
-                    <th>Poids</th>
-                    <th>Statut</th>
-                    <th>Entreprise</th>
-                    <th>Actions</th>
-                </tr>
-            </thead>
 
-            <tbody>
+        {% if expeditions %}
 
-                {% for expedition in expeditions %}
-                <tr>
 
-                    <td class="table-primary">
-                        {{ expedition.reference }}
-                    </td>
+            <table>
 
-                    <td>{{ expedition.ville_depart }}</td>
+                <thead>
 
-                    <td>{{ expedition.ville_arrive }}</td>
+                    <tr>
 
-                    <td>{{ expedition.date_souhaitee }}</td>
+                        <th>
+                            Référence
+                        </th>
 
-                    <td>{{ expedition.poids_kg }} kg</td>
+                        <th>
+                            Départ
+                        </th>
 
-                    <td>
-                        {% if expedition.statut == 'livree' %}
-                        <span class="badge badge-green">
-                            {{ expedition.get_statut_display }}
-                        </span>
+                        <th>
+                            Arrivée
+                        </th>
 
-                        {% elif expedition.statut == 'annulee' %}
-                        <span class="badge badge-red">
-                            {{ expedition.get_statut_display }}
-                        </span>
+                        <th>
+                            Date souhaitée
+                        </th>
 
-                        {% elif expedition.statut == 'en_cours' %}
-                        <span class="badge badge-orange">
-                            {{ expedition.get_statut_display }}
-                        </span>
+                        <th>
+                            Poids
+                        </th>
 
-                        {% else %}
-                        <span class="badge badge-blue">
-                            {{ expedition.get_statut_display }}
-                        </span>
-                        {% endif %}
-                    </td>
+                        <th>
+                            Entreprise
+                        </th>
 
-                    <td>{{ expedition.entreprise.raison_social }}</td>
+                        <th>
+                            Statut
+                        </th>
 
-                    <td>
-                        <div class="actions">
+                        <th>
+                            Actions
+                        </th>
 
-                            <a href="{% url 'expeditions:detail' expedition.reference %}"
-                               class="btn btn-view btn-sm">
-                                <i class="fa-solid fa-eye"></i>
-                            </a>
+                    </tr>
 
-                            <a href="{% url 'expeditions:update' expedition.pk %}"
-                               class="btn btn-edit btn-sm">
-                                <i class="fa-solid fa-pen"></i>
-                            </a>
+                </thead>
 
-                            <a href="{% url 'expeditions:delete' expedition.pk %}"
-                               class="btn btn-delete btn-sm">
-                                <i class="fa-solid fa-trash"></i>
+
+                <tbody>
+
+
+                    {% for expedition in expeditions %}
+
+
+                        <tr>
+
+
+                            <!-- =================================
+                                 RÉFÉRENCE
+                            ================================== -->
+
+                            <td>
+
+                                <span class="table-primary">
+
+                                    {{ expedition.reference }}
+
+                                </span>
+
+                            </td>
+
+
+                            <!-- =================================
+                                 DÉPART
+                            ================================== -->
+
+                            <td>
+
+                                {{ expedition.ville_depart }}
+
+                            </td>
+
+
+                            <!-- =================================
+                                 ARRIVÉE
+                            ================================== -->
+
+                            <td>
+
+                                {{ expedition.ville_arrive }}
+
+                            </td>
+
+
+                            <!-- =================================
+                                 DATE
+                            ================================== -->
+
+                            <td>
+
+                                {{ expedition.date_souhaitee|date:"d/m/Y" }}
+
+                            </td>
+
+
+                            <!-- =================================
+                                 POIDS
+                            ================================== -->
+
+                            <td>
+
+                                {{ expedition.poids_kg }} kg
+
+                            </td>
+
+
+                            <!-- =================================
+                                 ENTREPRISE
+                            ================================== -->
+
+                            <td>
+
+                                {{ expedition.entreprise.raison_social }}
+
+                            </td>
+
+
+                            <!-- =================================
+                                 STATUT
+                            ================================== -->
+
+                            <td>
+
+
+                                {% if expedition.statut == "publiee" %}
+
+                                    <span class="badge badge-blue">
+
+                                        <i class="fa-solid fa-bullhorn"></i>
+
+                                        Publiée
+
+                                    </span>
+
+
+                                {% elif expedition.statut == "attribuee" %}
+
+                                    <span class="badge badge-orange">
+
+                                        <i class="fa-solid fa-handshake"></i>
+
+                                        Attribuée
+
+                                    </span>
+
+
+                                {% elif expedition.statut == "en_cours" %}
+
+                                    <span class="badge badge-orange">
+
+                                        <i class="fa-solid fa-truck"></i>
+
+                                        En cours
+
+                                    </span>
+
+
+                                {% elif expedition.statut == "livree" %}
+
+                                    <span class="badge badge-green">
+
+                                        <i class="fa-solid fa-circle-check"></i>
+
+                                        Livrée
+
+                                    </span>
+
+
+                                {% elif expedition.statut == "annulee" %}
+
+                                    <span class="badge badge-red">
+
+                                        <i class="fa-solid fa-circle-xmark"></i>
+
+                                        Annulée
+
+                                    </span>
+
+
+                                {% else %}
+
+                                    <span class="badge badge-blue">
+
+                                        {{ expedition.statut }}
+
+                                    </span>
+
+                                {% endif %}
+
+
+                            </td>
+
+
+                            <!-- =================================
+                                 ACTIONS
+                            ================================== -->
+
+                            <td>
+
+                                <div class="actions">
+
+
+                                    <!-- =================================
+                                         DÉTAILS
+                                         PUBLIC
+                                    ================================== -->
+
+                                    <a
+                                        href="{% url 'expeditions:detail' expedition.reference %}"
+                                        class="btn btn-view btn-sm"
+                                        title="Voir les détails"
+                                    >
+
+                                        <i class="fa-solid fa-eye"></i>
+
+                                        Détails
+
+                                    </a>
+
+
+                                    <!-- =================================
+                                         ACTIONS UTILISATEUR CONNECTÉ
+                                    ================================== -->
+
+                                    {% if user.is_authenticated %}
+
+
+                                        <!-- =================================
+                                             MODIFIER / SUPPRIMER
+                                             PROPRIÉTAIRE UNIQUEMENT
+                                        ================================== -->
+
+                                        {% if user.entreprise == expedition.entreprise %}
+
+
+                                            <a
+                                                href="{% url 'expeditions:update' expedition.pk %}"
+                                                class="btn btn-edit btn-sm"
+                                                title="Modifier l'expédition"
+                                            >
+
+                                                <i class="fa-solid fa-pen"></i>
+
+                                                Modifier
+
+                                            </a>
+
+
+                                            <a
+                                                href="{% url 'expeditions:delete' expedition.pk %}"
+                                                class="btn btn-delete btn-sm"
+                                                title="Supprimer l'expédition"
+                                            >
+
+                                                <i class="fa-solid fa-trash"></i>
+
+                                                Supprimer
+
+                                            </a>
+
+
+                                        {% endif %}
+
+
+                                        <!-- =================================
+                                             PROPOSER UNE OFFRE
+                                             TRANSPORTEUR UNIQUEMENT
+                                        ================================== -->
+
+                                        {% if user.entreprise.type_entreprise == "transporteur" %}
+
+
+                                            {% if expedition.statut == "publiee" %}
+
+
+                                                <a
+                                                    href="{% url 'offres:create' %}?expedition={{ expedition.pk }}"
+                                                    class="btn btn-primary btn-sm"
+                                                    title="Proposer une offre"
+                                                >
+
+                                                    <i class="fa-solid fa-handshake"></i>
+
+                                                    Proposer une offre
+
+                                                </a>
+
+
+                                            {% endif %}
+
+
+                                        {% endif %}
+
+
+                                    {% endif %}
+
+
+                                </div>
+
+                            </td>
+
+
+                        </tr>
+
+
+                    {% endfor %}
+
+
+                </tbody>
+
+            </table>
+
+
+        {% else %}
+
+
+            <!-- ==================================================
+                 AUCUNE EXPÉDITION
+            =================================================== -->
+
+            <div class="empty">
+
+
+                <i
+                    class="fa-solid fa-box-open"
+                    style="
+                        font-size: 35px;
+                        margin-bottom: 15px;
+                    "
+                ></i>
+
+
+                <h3
+                    style="
+                        margin-bottom: 8px;
+                        color: #14213d;
+                    "
+                >
+                    Aucune expédition
+                </h3>
+
+
+                <p>
+                    Aucune expédition n'est actuellement disponible.
+                </p>
+
+
+                <!-- ==========================================
+                     CRÉATION POUR CHARGEUR
+                =========================================== -->
+
+                {% if user.is_authenticated %}
+
+
+                    {% if user.entreprise.type_entreprise == "chargeur" %}
+
+
+                        <div style="margin-top: 20px;">
+
+                            <a
+                                href="{% url 'expeditions:create' %}"
+                                class="btn btn-primary"
+                            >
+
+                                <i class="fa-solid fa-plus"></i>
+
+                                Créer une expédition
+
                             </a>
 
                         </div>
-                    </td>
 
-                </tr>
 
-                {% empty %}
-                <tr>
-                    <td colspan="8" class="empty">
-                        Aucune expédition enregistrée.
-                    </td>
-                </tr>
-                {% endfor %}
+                    {% endif %}
 
-            </tbody>
 
-        </table>
+                {% endif %}
+
+
+            </div>
+
+
+        {% endif %}
+
+
     </div>
+
 </div>
 
 {% endblock %}

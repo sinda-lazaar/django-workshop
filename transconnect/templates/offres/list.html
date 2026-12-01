@@ -1,108 +1,424 @@
-
 {% extends 'base.html' %}
 
 {% block title %}Offres{% endblock %}
-{% block breadcrumb %}Offres{% endblock %}
+
+{% block breadcrumb %}
+    Offres
+{% endblock %}
 
 {% block contenu %}
 
 <div class="page-header">
+
     <div>
-        <div class="page-label">PROPOSITIONS COMMERCIALES</div>
-        <h1>Gestion des offres</h1>
-        <p>Consultez les offres proposées par les transporteurs.</p>
+
+        <div class="page-label">
+            PROPOSITIONS DE TRANSPORT
+        </div>
+
+        <h1>
+            Mes offres
+        </h1>
+
+        <p>
+            Consultez et gérez les offres proposées par votre entreprise.
+        </p>
+
     </div>
 
-    <a href="{% url 'offres:create' %}" class="btn btn-primary">
-        <i class="fa-solid fa-plus"></i> Ajouter une offre
-    </a>
+
+    <!-- =========================
+         AJOUTER UNE OFFRE
+    ========================= -->
+
+    {% if user.is_authenticated and user.entreprise.type_entreprise == "transporteur" %}
+
+        <a
+            href="{% url 'offres:create' %}"
+            class="btn btn-primary"
+        >
+
+            <i class="fa-solid fa-plus"></i>
+
+            Proposer une offre
+
+        </a>
+
+    {% endif %}
+
 </div>
+
+
+<!-- =========================
+     LISTE DES OFFRES
+========================= -->
 
 <div class="card">
 
     <div class="card-header">
-        <h3><i class="fa-solid fa-file-invoice-dollar"></i> Toutes les offres</h3>
+
+        <div>
+
+            <h3>
+                <i class="fa-solid fa-file-invoice-dollar"></i>
+                Liste de mes offres
+            </h3>
+
+        </div>
+
+        <span class="badge badge-blue">
+
+            {{ offres|length }}
+            offre{{ offres|length|pluralize }}
+
+        </span>
+
     </div>
+
 
     <div class="table-container">
-        <table>
-            <thead>
-                <tr>
-                    <th>ID</th>
-                    <th>Transporteur</th>
-                    <th>Expédition</th>
-                    <th>Véhicule</th>
-                    <th>Prix</th>
-                    <th>Délai</th>
-                    <th>Statut</th>
-                    <th>Actions</th>
-                </tr>
-            </thead>
 
-            <tbody>
+        {% if offres %}
 
-                {% for offre in offres %}
-                <tr>
-                    <td class="table-primary">#{{ offre.pk }}</td>
+            <table>
 
-                    <td>{{ offre.transporteur.raison_social }}</td>
+                <thead>
 
-                    <td>{{ offre.expedition.reference }}</td>
+                    <tr>
 
-                    <td>{{ offre.vehicule.immatriculation }}</td>
+                        <th>
+                            Expédition
+                        </th>
 
-                    <td class="table-primary">{{ offre.prix }} DT</td>
+                        <th>
+                            Transporteur
+                        </th>
 
-                    <td>{{ offre.delai_jours }} jours</td>
+                        <th>
+                            Véhicule
+                        </th>
 
-                    <td>
-                        {% if offre.statut == 'acceptee' %}
-                        <span class="badge badge-green">{{ offre.get_statut_display }}</span>
+                        <th>
+                            Prix
+                        </th>
 
-                        {% elif offre.statut == 'refusee' %}
-                        <span class="badge badge-red">{{ offre.get_statut_display }}</span>
+                        <th>
+                            Délai
+                        </th>
 
-                        {% elif offre.statut == 'retiree' %}
-                        <span class="badge badge-orange">{{ offre.get_statut_display }}</span>
+                        <th>
+                            Date de proposition
+                        </th>
 
-                        {% else %}
-                        <span class="badge badge-blue">{{ offre.get_statut_display }}</span>
-                        {% endif %}
-                    </td>
+                        <th>
+                            Statut
+                        </th>
 
-                    <td>
-                        <div class="actions">
+                        <th>
+                            Actions
+                        </th>
 
-                            <a href="{% url 'offres:detail' offre.pk %}"
-                               class="btn btn-view btn-sm">
-                                <i class="fa-solid fa-eye"></i>
-                            </a>
+                    </tr>
 
-                            <a href="{% url 'offres:update' offre.pk %}"
-                               class="btn btn-edit btn-sm">
-                                <i class="fa-solid fa-pen"></i>
-                            </a>
+                </thead>
 
-                            <a href="{% url 'offres:delete' offre.pk %}"
-                               class="btn btn-delete btn-sm">
-                                <i class="fa-solid fa-trash"></i>
-                            </a>
 
-                        </div>
-                    </td>
-                </tr>
+                <tbody>
 
-                {% empty %}
-                <tr>
-                    <td colspan="8" class="empty">
-                        Aucune offre enregistrée.
-                    </td>
-                </tr>
-                {% endfor %}
+                    {% for offre in offres %}
 
-            </tbody>
-        </table>
+                        <tr>
+
+                            <!-- =========================
+                                 EXPÉDITION
+                            ========================= -->
+
+                            <td>
+
+                                <span class="table-primary">
+
+                                    {{ offre.expedition.reference }}
+
+                                </span>
+
+                                <br>
+
+                                <small style="color: #8290a5;">
+
+                                    {{ offre.expedition.ville_depart }}
+
+                                    →
+
+                                    {{ offre.expedition.ville_arrive }}
+
+                                </small>
+
+                            </td>
+
+
+                            <!-- =========================
+                                 TRANSPORTEUR
+                            ========================= -->
+
+                            <td>
+
+                                {{ offre.transporteur.raison_social }}
+
+                            </td>
+
+
+                            <!-- =========================
+                                 VÉHICULE
+                            ========================= -->
+
+                            <td>
+
+                                {{ offre.vehicule.immatriculation }}
+
+                                <br>
+
+                                <small style="color: #8290a5;">
+
+                                    {{ offre.vehicule.get_type_vehicule_display }}
+
+                                </small>
+
+                            </td>
+
+
+                            <!-- =========================
+                                 PRIX
+                            ========================= -->
+
+                            <td>
+
+                                <strong>
+                                    {{ offre.prix }} DT
+                                </strong>
+
+                            </td>
+
+
+                            <!-- =========================
+                                 DÉLAI
+                            ========================= -->
+
+                            <td>
+
+                                {{ offre.delai_jours }}
+                                jour{{ offre.delai_jours|pluralize }}
+
+                            </td>
+
+
+                            <!-- =========================
+                                 DATE
+                            ========================= -->
+
+                            <td>
+
+                                {{ offre.date_proposition|date:"d/m/Y H:i" }}
+
+                            </td>
+
+
+                            <!-- =========================
+                                 STATUT
+                            ========================= -->
+
+                            <td>
+
+                                {% if offre.statut == "proposee" %}
+
+                                    <span class="badge badge-blue">
+
+                                        <i class="fa-solid fa-paper-plane"></i>
+
+                                        Proposée
+
+                                    </span>
+
+                                {% elif offre.statut == "acceptee" %}
+
+                                    <span class="badge badge-green">
+
+                                        <i class="fa-solid fa-circle-check"></i>
+
+                                        Acceptée
+
+                                    </span>
+
+                                {% elif offre.statut == "refusee" %}
+
+                                    <span class="badge badge-red">
+
+                                        <i class="fa-solid fa-circle-xmark"></i>
+
+                                        Refusée
+
+                                    </span>
+
+                                {% elif offre.statut == "retiree" %}
+
+                                    <span class="badge badge-orange">
+
+                                        <i class="fa-solid fa-rotate-left"></i>
+
+                                        Retirée
+
+                                    </span>
+
+                                {% else %}
+
+                                    <span class="badge badge-blue">
+
+                                        {{ offre.statut }}
+
+                                    </span>
+
+                                {% endif %}
+
+                            </td>
+
+
+                            <!-- =========================
+                                 ACTIONS
+                            ========================= -->
+
+                            <td>
+
+                                <div class="actions">
+
+                                    <!-- Détails -->
+
+                                    <a
+                                        href="{% url 'offres:detail' offre.pk %}"
+                                        class="btn btn-view btn-sm"
+                                        title="Voir les détails"
+                                    >
+
+                                        <i class="fa-solid fa-eye"></i>
+
+                                        Détails
+
+                                    </a>
+
+
+                                    {% if user.is_authenticated %}
+
+                                        <!-- =========================
+                                             MODIFIER
+                                        ========================= -->
+
+                                        {% if user.entreprise == offre.transporteur %}
+
+                                            <a
+                                                href="{% url 'offres:update' offre.pk %}"
+                                                class="btn btn-edit btn-sm"
+                                                title="Modifier l'offre"
+                                            >
+
+                                                <i class="fa-solid fa-pen"></i>
+
+                                                Modifier
+
+                                            </a>
+
+
+                                            <!-- =========================
+                                                 SUPPRIMER
+                                            ========================= -->
+
+                                            <a
+                                                href="{% url 'offres:delete' offre.pk %}"
+                                                class="btn btn-delete btn-sm"
+                                                title="Supprimer l'offre"
+                                            >
+
+                                                <i class="fa-solid fa-trash"></i>
+
+                                                Supprimer
+
+                                            </a>
+
+                                        {% endif %}
+
+                                    {% endif %}
+
+                                </div>
+
+                            </td>
+
+                        </tr>
+
+                    {% endfor %}
+
+                </tbody>
+
+            </table>
+
+        {% else %}
+
+            <!-- =========================
+                 AUCUNE OFFRE
+            ========================= -->
+
+            <div class="empty">
+
+                <i
+                    class="fa-solid fa-file-invoice-dollar"
+                    style="
+                        font-size: 35px;
+                        margin-bottom: 15px;
+                    "
+                ></i>
+
+
+                <h3
+                    style="
+                        margin-bottom: 8px;
+                        color: #14213d;
+                    "
+                >
+
+                    Aucune offre
+
+                </h3>
+
+
+                <p>
+
+                    Vous n'avez encore proposé aucune offre
+                    de transport.
+
+                </p>
+
+
+                {% if user.is_authenticated and user.entreprise.type_entreprise == "transporteur" %}
+
+                    <div style="margin-top: 20px;">
+
+                        <a
+                            href="{% url 'offres:create' %}"
+                            class="btn btn-primary"
+                        >
+
+                            <i class="fa-solid fa-plus"></i>
+
+                            Proposer une offre
+
+                        </a>
+
+                    </div>
+
+                {% endif %}
+
+            </div>
+
+        {% endif %}
+
     </div>
+
 </div>
 
 {% endblock %}

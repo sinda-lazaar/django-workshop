@@ -1,10 +1,15 @@
+
 [project]
 name = "transconnect"
 version = "0.1.0"
-description = "Add your description here"
+description = "TransConnect - Application de transport"
 readme = "README.md"
 requires-python = ">=3.14.4"
+
 dependencies = [
     "django==5.2.*",
+    "django-filter>=26.2",
+    "djangorestframework>=3.18.3",
+    "djangorestframework-simplejwt>=5.5.1",
     "python-dotenv>=1.2.3",
 ]
